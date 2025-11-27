@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# 1. Permitir acesso ao X11 para o Docker
+xhost +local:docker
+
+# 2. Executar o container
+docker run -it --rm \
+  --name ros2_workshop_container \
+  -v ~/ros2_workshop/workshop_assets:/root/workshop_assets \
+  -e IGN_GAZEBO_RESOURCE_PATH=/root/workshop_assets/world:/root/workshop_assets/assets/sdf_world \
+  -e GAZEBO_MODEL_PATH=/root/workshop_assets/assets/models \
+  -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
+  --network host \
+  ros2_workshop \
+  bash -c "
+    cd /root/workshop_assets &&
+    colcon build &&
+    source install/setup.bash &&
+    ros2 launch explore_world gazebo_with_bridge.launch.py
+  "
